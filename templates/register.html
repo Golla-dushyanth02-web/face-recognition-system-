@@ -1,0 +1,129 @@
+<!-- templates/register.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register | Face Recognition System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="dark-theme">
+    <nav class="navbar">
+        <div class="nav-brand">
+            <span class="status-indicator"></span>
+            <h1>Face Recognition System</h1>
+        </div>
+        <div class="nav-links">
+            <a href="/">Live Dashboard</a>
+            <a href="/register" class="active">Register</a>
+            <a href="/attendance">Attendance</a>
+            <a href="/train">Train Model</a>
+        </div>
+    </nav>
+
+    <main class="page-container">
+        <section class="panel form-panel">
+            <header class="panel-header">
+                <h2>Register New Person</h2>
+                <p>Register a person and capture face data automatically.</p>
+            </header>
+            
+            <div class="registration-grid">
+                <form id="register-form" class="standard-form">
+                    <div class="form-group">
+                        <label for="name">Full Name *</label>
+                        <input type="text" id="name" name="name" required autocomplete="off">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="employee_id">Employee ID *</label>
+                        <input type="text" id="employee_id" name="employee_id" required autocomplete="off">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="department">Department</label>
+                        <select id="department" name="department">
+                            <option value="">Select Department...</option>
+                            <option value="Engineering">Engineering</option>
+                            <option value="HR">HR</option>
+                            <option value="Sales">Sales</option>
+                            <option value="Marketing">Marketing</option>
+                            <option value="Management">Management</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="email">Email</label>
+                        <input type="email" id="email" name="email" autocomplete="off">
+                    </div>
+                    
+                    <div class="form-actions mt-lg">
+                        <button type="submit" id="btn-register" class="btn btn-primary btn-block">
+                            Register & Capture Faces
+                        </button>
+                    </div>
+                    
+                    <div id="register-message" class="message-box hidden"></div>
+                </form>
+                
+                <div class="preview-panel">
+                    <h3>Live Preview</h3>
+                    <p class="text-muted text-sm">Please face the camera directly while registering.</p>
+                    <div class="video-container mt-md">
+                        <img id="video-stream" src="/video_feed" alt="Live Camera Feed">
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+    <script>
+        // Page specific logic
+        document.getElementById('register-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('btn-register');
+            const msgBox = document.getElementById('register-message');
+            
+            btn.disabled = true;
+            btn.textContent = 'Capturing Data... Please wait...';
+            msgBox.className = 'message-box hidden';
+            
+            const formData = new FormData(e.target);
+            formData.append('capture', 'true');
+            
+            try {
+                // Hardcoding API key for demo; in prod fetch from secure config
+                const response = await fetch('/api/register', {
+                    method: 'POST',
+                    headers: {
+                        'X-API-Key': 'fr-system-api-key-2024'
+                    },
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                msgBox.classList.remove('hidden');
+                if (response.ok) {
+                    msgBox.classList.add('success');
+                    msgBox.textContent = `Success: ${data.message} Please go to Train Model to apply changes.`;
+                    e.target.reset();
+                } else {
+                    msgBox.classList.add('error');
+                    msgBox.textContent = `Error: ${data.error || 'Failed to register.'}`;
+                }
+            } catch (err) {
+                msgBox.classList.remove('hidden');
+                msgBox.classList.add('error');
+                msgBox.textContent = `Network Error: ${err.message}`;
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Register & Capture Faces';
+            }
+        });
+    </script>
+</body>
+</html>

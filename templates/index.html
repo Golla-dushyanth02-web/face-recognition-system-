@@ -1,0 +1,99 @@
+<!-- templates/index.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Dashboard | Face Recognition System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="dark-theme">
+    <nav class="navbar">
+        <div class="nav-brand">
+            <span class="status-indicator" id="system-status"></span>
+            <h1>Face Recognition System</h1>
+        </div>
+        <div class="nav-links">
+            <a href="/" class="active">Live Dashboard</a>
+            <a href="/register">Register</a>
+            <a href="/attendance">Attendance</a>
+            <a href="/train">Train Model</a>
+        </div>
+    </nav>
+
+    <main class="dashboard-grid">
+        <!-- Left Panel: Live Video Feed -->
+        <section class="panel video-panel">
+            <header class="panel-header">
+                <h2>Live Camera Feed</h2>
+                <div class="controls">
+                    <button id="btn-start-cam" class="btn btn-sm btn-primary">Start</button>
+                    <button id="btn-stop-cam" class="btn btn-sm btn-danger">Stop</button>
+                </div>
+            </header>
+            <div class="video-container">
+                <img id="video-stream" src="/video_feed" alt="Live Camera Feed">
+            </div>
+            <div class="system-stats">
+                <div class="stat-card">
+                    <span class="stat-value" id="stat-fps">0</span>
+                    <span class="stat-label">FPS</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-value" id="stat-faces">0</span>
+                    <span class="stat-label">Active Faces</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-value" id="stat-total-persons">0</span>
+                    <span class="stat-label">Registered Persons</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-value" id="stat-uptime">0s</span>
+                    <span class="stat-label">Uptime</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Right Panel: Live Recognition Feed -->
+        <section class="panel recognition-panel">
+            <header class="panel-header">
+                <h2>Live Events</h2>
+            </header>
+            <div class="event-feed" id="event-feed">
+                <!-- Events populated by SSE -->
+                <div class="empty-state">Waiting for recognition events...</div>
+            </div>
+        </section>
+
+        <!-- Bottom Panel: Today's Attendance -->
+        <section class="panel table-panel">
+            <header class="panel-header">
+                <h2>Today's Attendance</h2>
+                <a href="/attendance" class="btn btn-sm btn-outline">View All</a>
+            </header>
+            <div class="table-container">
+                <table class="data-table" id="today-attendance-table">
+                    <thead>
+                        <tr>
+                            <th>Time</th>
+                            <th>Name</th>
+                            <th>Employee ID</th>
+                            <th>Department</th>
+                            <th>Event Type</th>
+                            <th>Confidence</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td colspan="6" class="text-center">Loading...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+</body>
+</html>

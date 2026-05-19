@@ -1,0 +1,99 @@
+<!-- templates/train.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Train Model | Face Recognition System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="dark-theme">
+    <nav class="navbar">
+        <div class="nav-brand">
+            <span class="status-indicator"></span>
+            <h1>Face Recognition System</h1>
+        </div>
+        <div class="nav-links">
+            <a href="/">Live Dashboard</a>
+            <a href="/register">Register</a>
+            <a href="/attendance">Attendance</a>
+            <a href="/train" class="active">Train Model</a>
+        </div>
+    </nav>
+
+    <main class="page-container">
+        <section class="panel form-panel" style="max-width: 600px; margin: 0 auto;">
+            <header class="panel-header">
+                <h2>Train Recognition Model</h2>
+                <p>Compile all registered face images into a new LBPH recognition model.</p>
+            </header>
+            
+            <div class="text-center mt-lg mb-lg">
+                <button id="btn-train" class="btn btn-primary btn-lg" style="width: 100%;">
+                    Start Model Training
+                </button>
+            </div>
+            
+            <div id="train-message" class="message-box hidden"></div>
+            
+            <div class="mt-lg">
+                <h3 class="mb-sm">Instructions</h3>
+                <ul class="text-muted text-sm" style="line-height: 1.6; padding-left: 20px;">
+                    <li>You must train the model every time a new person is registered.</li>
+                    <li>If you delete a person, retrain the model to remove them completely.</li>
+                    <li>Training time scales with the number of images and persons.</li>
+                    <li>The system will automatically switch to the new model upon completion.</li>
+                </ul>
+            </div>
+        </section>
+    </main>
+
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+    <script>
+        document.getElementById('btn-train').addEventListener('click', async () => {
+            const btn = document.getElementById('btn-train');
+            const msgBox = document.getElementById('train-message');
+            
+            btn.disabled = true;
+            btn.textContent = 'Training in progress...';
+            btn.classList.add('pulse');
+            msgBox.className = 'message-box hidden';
+            
+            try {
+                const response = await fetch('/api/train', {
+                    method: 'POST',
+                    headers: {
+                        'X-API-Key': 'fr-system-api-key-2024'
+                    }
+                });
+                
+                const data = await response.json();
+                
+                msgBox.classList.remove('hidden');
+                if (response.ok) {
+                    msgBox.classList.add('success');
+                    msgBox.innerHTML = `
+                        <strong>Training Complete!</strong><br>
+                        Status: ${data.status}<br>
+                        Persons Trained: ${data.persons_trained}<br>
+                        Images Processed: ${data.images_used}<br>
+                        Duration: ${data.duration_ms}ms
+                    `;
+                } else {
+                    msgBox.classList.add('error');
+                    msgBox.textContent = `Error: ${data.error || data.message || 'Training failed.'}`;
+                }
+            } catch (err) {
+                msgBox.classList.remove('hidden');
+                msgBox.classList.add('error');
+                msgBox.textContent = `Network Error: ${err.message}`;
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Start Model Training';
+                btn.classList.remove('pulse');
+            }
+        });
+    </script>
+</body>
+</html>

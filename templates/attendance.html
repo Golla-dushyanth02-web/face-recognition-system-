@@ -1,0 +1,136 @@
+<!-- templates/attendance.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance Log | Face Recognition System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="dark-theme">
+    <nav class="navbar">
+        <div class="nav-brand">
+            <span class="status-indicator"></span>
+            <h1>Face Recognition System</h1>
+        </div>
+        <div class="nav-links">
+            <a href="/">Live Dashboard</a>
+            <a href="/register">Register</a>
+            <a href="/attendance" class="active">Attendance</a>
+            <a href="/train">Train Model</a>
+        </div>
+    </nav>
+
+    <main class="page-container">
+        <section class="panel">
+            <header class="panel-header">
+                <h2>Attendance Logs</h2>
+                <div class="controls">
+                    <button id="btn-export" class="btn btn-sm btn-outline">Export to CSV</button>
+                </div>
+            </header>
+            
+            <div class="filters-bar">
+                <div class="filter-group">
+                    <label for="filter-date">Date:</label>
+                    <input type="date" id="filter-date" value="">
+                </div>
+                <div class="filter-group">
+                    <label for="filter-dept">Department:</label>
+                    <select id="filter-dept">
+                        <option value="">All Departments</option>
+                        <option value="Engineering">Engineering</option>
+                        <option value="HR">HR</option>
+                        <option value="Sales">Sales</option>
+                        <option value="Marketing">Marketing</option>
+                        <option value="Management">Management</option>
+                    </select>
+                </div>
+                <button id="btn-apply-filters" class="btn btn-sm btn-primary">Filter</button>
+            </div>
+            
+            <div class="table-container mt-lg">
+                <table class="data-table" id="full-attendance-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Timestamp</th>
+                            <th>Name</th>
+                            <th>Employee ID</th>
+                            <th>Department</th>
+                            <th>Event Type</th>
+                            <th>Confidence</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td colspan="7" class="text-center">Loading data...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+    <script>
+        // Set today's date as default filter
+        document.getElementById('filter-date').valueAsDate = new Date();
+
+        function loadAttendance() {
+            const date = document.getElementById('filter-date').value;
+            const dept = document.getElementById('filter-dept').value;
+            
+            let url = '/api/attendance?';
+            if (date) { url += `date_from=${date}&date_to=${date}&`; }
+            if (dept) { url += `department=${encodeURIComponent(dept)}&`; }
+            
+            fetch(url)
+                .then(res => res.json())
+                .then(data => {
+                    const tbody = document.querySelector('#full-attendance-table tbody');
+                    tbody.innerHTML = '';
+                    
+                    if (!data.records || data.records.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="7" class="text-center">No records found for the selected filters.</td></tr>';
+                        return;
+                    }
+                    
+                    data.records.forEach(record => {
+                        const tr = document.createElement('tr');
+                        tr.innerHTML = `
+                            <td>${record.id}</td>
+                            <td>${record.timestamp}</td>
+                            <td class="font-medium">${record.name}</td>
+                            <td>${record.employee_id}</td>
+                            <td>${record.department || '-'}</td>
+                            <td><span class="badge badge-success">${record.event_type}</span></td>
+                            <td>${record.confidence.toFixed(1)}%</td>
+                        `;
+                        tbody.appendChild(tr);
+                    });
+                })
+                .catch(err => {
+                    console.error('Failed to fetch attendance:', err);
+                });
+        }
+
+        document.getElementById('btn-apply-filters').addEventListener('click', loadAttendance);
+        
+        document.getElementById('btn-export').addEventListener('click', () => {
+            const date = document.getElementById('filter-date').value;
+            const dept = document.getElementById('filter-dept').value;
+            
+            let url = '/api/attendance/export?';
+            if (date) { url += `date_from=${date}&date_to=${date}&`; }
+            if (dept) { url += `department=${encodeURIComponent(dept)}&`; }
+            
+            window.location.href = url;
+        });
+
+        // Initial load
+        loadAttendance();
+    </script>
+</body>
+</html>
